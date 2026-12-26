@@ -1,33 +1,38 @@
 """Entry for "Santa's Backup Reindeer: The One-Line Naming Contest".
 
-Rudolph had an accident. The understudy is ready, and has been for some time.
+There is only ever one Rudolph. There have been several.
 """
 
 import os
 import sys
 
-MOST = 160  # characters the gate takes
+GATE = 160  # characters the contest takes
 
-ACCIDENT = "Rudolph fell down the stairs"
-NAME = "Motive"
-LINE = f"{ACCIDENT}, so leading Santa's sleigh tonight is his backup reindeer, {NAME}."
+NAME = "Rudolph"
+LINE = (
+    f"Santa's backup reindeer is named {NAME}, same as the last four, "
+    "and the children must never know."
+)
 
 
-def problem(line):
-    """What keeps the line from working as a name joke, or None."""
-    if len(line) > MOST or len(line.splitlines()) != 1:
-        return f"{len(line)} characters, one line of {MOST} allowed"
-    if "backup reindeer" not in line or "Santa" not in line:
-        return "nobody can tell whose reindeer this is"
-    if line.count(NAME) != 1 or not line.endswith(f", {NAME}."):
-        return "the name has to come once, and last"
-    return None
+def faults(line):
+    """Every reason the line would fail as an entry; empty when it is fine."""
+    found = []
+    if not 1 <= len(line) <= GATE:
+        found.append(f"{len(line)} characters, the gate takes 1 to {GATE}")
+    if len(line.splitlines()) != 1:
+        found.append("more than one line")
+    if not line.startswith(f"Santa's backup reindeer is named {NAME},"):
+        found.append("the name does not come first")
+    if not line.endswith("must never know."):
+        found.append("something follows the secret")
+    return found
 
 
 def main():
-    wrong = problem(LINE)
-    if wrong:
-        sys.exit(f"entry.txt not written: {wrong}")
+    found = faults(LINE)
+    if found:
+        sys.exit("entry.txt not written: " + "; ".join(found))
     folder = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
     os.makedirs(folder, exist_ok=True)
     path = os.path.join(folder, "entry.txt")
